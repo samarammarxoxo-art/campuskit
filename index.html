@@ -120,6 +120,7 @@ section{margin-top:56px}
 .art[data-cat="engineering"]{background:var(--tint-engineering)}
 .art[data-cat="art"]{background:var(--tint-art)}
 .art svg{width:78%;height:auto}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
 .card-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
 .card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .cat-chip{font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
@@ -271,6 +272,8 @@ table.savings tr:last-child td{border-bottom:0}
 table.savings th{font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
 table.savings td.num,table.savings th.num{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 .save-pct{color:var(--ok);font-weight:700}
+.credits summary{cursor:pointer;font-weight:700}
+.credits ul{margin:0;padding-left:18px;color:var(--muted);font-size:.86rem;display:grid;gap:4px}
 @media (max-width:820px){.about-intro,.benefits{grid-template-columns:1fr}}
 
 /* Contact */
@@ -660,6 +663,9 @@ footer.site .wrap{padding-block:44px 28px}
       <div class="sec-head"><div><p class="eyebrow">Buy vs rent</p><h2 style="margin-top:6px">What a one-week rental saves</h2></div><span class="demo-mark">Demo prices · purchase prices are rough estimates</span></div>
       <div class="table-wrap"><table class="savings" id="savingsTable"></table></div>
     </section>
+    <section>
+      <details class="credits"><summary>Photo credits</summary><p class="muted" style="font-size:.88rem;margin:10px 0">Item photos are from Wikimedia Commons and used under the licences shown. They show the type of item, not the exact unit you will receive.</p><ul id="credits"></ul></details>
+    </section>
   </div>
 </div>
 
@@ -733,8 +739,32 @@ const ITEMS=[
  {id:'portfolio',cat:'art',name:'A1 portfolio case',day:20,deposit:150,buy:1500,periods:['d1','d3','w1','w2','m1'],booked:0,stock:7,desc:'Rigid, water-resistant A1 case with shoulder strap for carrying drawings and boards to juries and exhibitions.',includes:['Portfolio case','Shoulder strap','Inner sleeves'],tags:'jury presentation exhibition drawings'}
 ];
 
-/* Lower all catalogue rental prices by about 20% (rounded to EGP 5) */
-ITEMS.forEach(i=>{i.day=Math.max(10,Math.round(i.day*0.8/5)*5)});
+/* Daily rental prices in EGP, set at roughly 0.4% to 1% of the purchase price */
+const DAY={stetho:25,skeleton:60,dissect:15,bp:20,micro:90,suture:15,calc:35,draft:30,meter:20,arduino:35,caliper:15,solder:30,easel:25,lightbox:20,camera:150,airbrush:50,tablet:45,portfolio:10};
+ITEMS.forEach(i=>{if(DAY[i.id])i.day=DAY[i.id]});
+
+/* Real photos from Wikimedia Commons (free licences, credited on the About page) */
+const PHOTOS={
+ stetho:['2023 Stetoskop.jpg','Jacek Halicki','CC BY-SA 4.0'],
+ skeleton:['Skeleton-2632153.jpg','FotoEmotions','CC0'],
+ dissect:['Autopsy dissection kit.jpg','Togrul Safarov','CC0'],
+ bp:['Aneroid Sphygmomanometer.jpg','Confidence24','CC BY-SA 4.0'],
+ micro:['Laboratory Optical Microscope.jpg','Aliva Sahoo','CC BY-SA 4.0'],
+ suture:['Surgical suture needles 02.JPG','Armin','CC0'],
+ calc:['TI-84 Plus calculator HS1.jpg','Hayden Schiff','CC BY 4.0'],
+ draft:['Drafting board with T square and drawingtools.jpg','Michael Holley','CC BY-SA 4.0'],
+ meter:['2017 Cyfrowy miernik uniwersalny.jpg','Jacek Halicki','CC BY-SA 4.0'],
+ arduino:['Arduino & breadboard, mounted.jpg','TreyDanger','CC BY 2.0'],
+ caliper:['2020 Suwmiarka cyfrowa.jpg','Jacek Halicki','CC BY-SA 4.0'],
+ solder:['Soldering Station 375A+.jpg','Leisto','CC BY-SA 4.0'],
+ easel:['Foldable table easel in Tuntorp 1.jpg','W.carter','CC BY 4.0'],
+ lightbox:['Table with light for animation.jpg','DurbeK82','CC0'],
+ camera:['2016 Sony DSLR-A700.jpg','Jacek Halicki','CC BY-SA 4.0'],
+ airbrush:['PaascheAirbrush.jpg','Michel90','CC BY-SA 3.0'],
+ tablet:['Wacom Intuos4 Pen Tablet.jpg','Joe Ravi','CC BY-SA 3.0'],
+ portfolio:['Example of artist\u2019s portfolio case (soft case with handle and shoulder strap).jpg','Al12si','CC BY-SA 4.0']
+};
+const photoURL=(f,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width='+w;
 const PLATFORM_FEE=0.15;
 
 /* ---------- Illustrations ---------- */
@@ -761,7 +791,10 @@ const ART={
  parcel:`<path class="f3 s" d="M52 58 L100 38 L148 58 L100 78 Z"/><path class="f4 s" d="M52 58 V112 L100 132 V78 Z"/><path class="f2 s" d="M148 58 V112 L100 132 V78 Z"/><path class="s" d="M76 48 L124 68 V88"/><path class="f4 s" d="M128 96 L160 84 L172 96 L140 108 Z"/><circle class="fl" cx="162" cy="92" r="2.5"/><path class="s thin" d="M162 92 Q176 76 168 62"/>`,
  portfolio:`<path class="s" d="M80 40 Q80 18 100 18 Q120 18 120 40"/><rect class="f1 s" x="22" y="38" width="156" height="100" rx="8"/><path class="s4 dash" d="M32 48 H168 V128"/><rect class="f2" x="44" y="70" width="64" height="40" rx="4"/><path class="s4" d="M54 84 H96 M54 94 H84"/>`
 };
-function art(item,extra=''){return `<div class="art" data-cat="${item.cat}" ${extra}><svg class="ill" viewBox="0 0 200 150" role="img" aria-label="Illustration of ${item.name}">${ART[item.art||item.id]||ART.parcel}</svg></div>`}
+function art(item,extra=''){
+  const ph=!item.user&&PHOTOS[item.id];
+  const img=ph?`<img src="${photoURL(ph[0],640)}" alt="Photo of ${esc(item.name)}" loading="lazy" decoding="async" title="Photo: ${esc(ph[1])}, ${esc(ph[2])}, Wikimedia Commons" onerror="this.remove()">`:'';
+  return `<div class="art" data-cat="${item.cat}" ${extra}><svg class="ill" viewBox="0 0 200 150" role="img" aria-label="Illustration of ${esc(item.name)}">${ART[item.art||item.id]||ART.parcel}</svg>${img}</div>`}
 
 /* ---------- Helpers ---------- */
 const $=s=>document.querySelector(s);
@@ -1073,6 +1106,9 @@ $('#myListings').addEventListener('click',e=>{
 function loadListings(){store.get(LKEY,[]).forEach(x=>{if(x&&x.id&&x.user&&CATS[x.cat]&&!byId(x.id)&&Array.isArray(x.periods)&&x.periods.length){x.art='parcel';ITEMS.push(x)}})}
 
 /* ---------- About ---------- */
+function renderCredits(){
+  $('#credits').innerHTML=Object.entries(PHOTOS).map(([id,[f,a,l]])=>{const it=byId(id);return `<li>${esc(it?it.name:id)}: photo by ${esc(a)}, <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}" target="_blank" rel="noopener">${esc(l)}</a></li>`}).join('');
+}
 function renderSavings(){
   const pick=['micro','camera','calc','skeleton','tablet','draft'].map(byId);
   $('#savingsTable').innerHTML=`<thead><tr><th>Item</th><th>Faculty</th><th class="num">Buy new (est.)</th><th class="num">Rent 1 week</th><th class="num">You save</th></tr></thead><tbody>${pick.map(it=>{const r=price(it,'w1');return `<tr><td>${esc(it.name)}</td><td>${CATS[it.cat].name}</td><td class="num">${money(it.buy)}</td><td class="num">${money(r)}</td><td class="num save-pct">${Math.round((1-r/it.buy)*100)}%</td></tr>`}).join('')}</tbody>`;
@@ -1108,7 +1144,7 @@ $('#menuBtn').addEventListener('click',e=>{const n=$('#mainNav');n.classList.tog
 
 /* ---------- Init ---------- */
 loadListings();buildItemOptions();
-renderHome();renderSavings();fillPeriods();renderMyRes();renderMyListings();renderLendPreview();
+renderHome();renderSavings();renderCredits();fillPeriods();renderMyRes();renderMyListings();renderLendPreview();
 show(location.hash.slice(1)||'home',{scroll:false});
 })();
 </script>
