@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CampusKit owner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{--bg:#f5f8fa;--card:#fff;--ink:#0f2240;--muted:#536379;--line:#dbe3eb;--navy:#13294b;--teal:#8fdcd3;--teal-soft:#e2f5f2;--teal-ink:#0b7a71;--bad:#b3261e;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:12px;height:64px}
+header b{font-size:1.25rem;font-weight:800}
+header .tag{font-size:.8rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+header .sp{margin-left:auto;display:flex;gap:8px}
+h1{font-size:clamp(1.6rem,3vw,2.2rem);margin:28px 0 4px;line-height:1.1}
+h2{font-size:1.2rem;margin:0 0 14px}
+.muted{color:var(--muted)}
+.mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+.btn{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:44px}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:var(--bg)}
+input,select{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+:focus-visible{outline:3px solid var(--teal-ink);outline-offset:2px}
+.login{max-width:420px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;display:grid;gap:14px}
+.err{color:var(--bad);font-weight:600;font-size:.9rem}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.kpi .k{font-size:.85rem;color:var(--muted);font-weight:600}
+.kpi .v{font-size:2rem;font-weight:800;line-height:1.1;margin-top:4px}
+.kpi .s{font-size:.85rem;color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+.cols{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
+.bar{display:grid;grid-template-columns:minmax(0,13em) 1fr auto;gap:10px;align-items:center;padding:6px 0;font-size:.95rem}
+.bar .t{height:14px;background:var(--teal-soft);border-radius:7px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--teal-ink);border-radius:7px}
+.bar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools input{flex:1;min-width:200px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.78rem;color:var(--muted);font-weight:700}
+td small{display:block;color:var(--muted)}
+td select{min-height:36px;padding:6px 8px;font-size:.9rem}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.st-new{color:#9a5b00}.st-cancelled{color:var(--muted);text-decoration:line-through}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}}
+@media (max-width:640px){
+ thead{display:none}tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}td{border:0;padding:3px 0}
+ .bar{grid-template-columns:minmax(0,9em) 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><b>CampusKit</b><span class="tag">Owner</span><div class="sp" id="topBtns" hidden><button class="btn" id="refresh">Refresh</button><button class="btn" id="logout">Log out</button></div></div></header>
+
+<form class="login" id="login">
+  <h2 style="margin:0">Owner sign in</h2>
+  <p class="muted" style="margin:0">Enter the owner password to see CampusKit orders.</p>
+  <label for="pw" style="font-weight:600">Password</label>
+  <input id="pw" type="password" autocomplete="current-password" required>
+  <span class="err" id="loginErr" hidden></span>
+  <button class="btn primary" type="submit">Open dashboard</button>
+</form>
+
+<main class="wrap" id="dash" hidden>
+  <h1 id="headline">Orders</h1>
+  <p class="muted" id="updated"></p>
+  <div class="kpis" id="kpis"></div>
+  <div class="cols">
+    <div class="panel"><h2>Orders per item</h2><div id="perItem"></div></div>
+    <div>
+      <div class="panel"><h2>By faculty of the student</h2><div id="perFaculty"></div></div>
+      <div class="panel"><h2>By status</h2><div id="perStatus"></div></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>All orders</h2>
+    <div class="tools">
+      <label class="sr" for="q" style="position:absolute;left:-9999px">Search orders</label>
+      <input id="q" type="search" placeholder="Search name, email, item or reference">
+      <label for="fStatus" style="position:absolute;left:-9999px">Status</label>
+      <select id="fStatus"><option value="">All statuses</option></select>
+      <button class="btn" id="copyCsv" type="button">Copy as CSV</button>
+    </div>
+    <div class="scroll"><table><thead><tr><th>Date</th><th>Ref</th><th>Student</th><th>Item</th><th>Pickup → return</th><th>Due at pickup</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+</main>
+
+<script>
+{
+const STATUSES=['new','confirmed','picked up','returned','cancelled'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'EGP '+(+n||0).toLocaleString('en-US');
+const day=s=>s?new Date(String(s).slice(0,10)+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
+let key='';try{key=sessionStorage.getItem('ck-owner')||''}catch(e){}
+let orders=[];
+
+async function api(path,opts={}){
+  const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json','x-owner-key':key,...(opts.headers||{})}});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error(j.error||'Request failed'),{status:r.status});
+  return j;
+}
+async function load(){
+  try{
+    const j=await api('/api/owner/orders');orders=j.orders||[];
+    $('#login').hidden=true;$('#dash').hidden=false;$('#topBtns').hidden=false;
+    $('#updated').textContent='Updated '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    render();
+  }catch(e){
+    $('#dash').hidden=true;$('#topBtns').hidden=true;$('#login').hidden=false;
+    if(key){$('#loginErr').textContent=e.message;$('#loginErr').hidden=false}
+  }
+}
+function bars(el,entries){
+  if(!entries.length){el.innerHTML='<p class="muted">No orders yet.</p>';return}
+  const max=Math.max(...entries.map(e=>e[1]));
+  el.innerHTML=entries.map(([k,v,extra])=>`<div class="bar"><span title="${esc(k)}">${esc(k)}</span><span class="t"><i style="width:${(v/max*100).toFixed(1)}%"></i></span><span class="mono">${v}${extra?` <span class="muted" style="font-size:.8rem">${esc(extra)}</span>`:''}</span></div>`).join('');
+}
+function count(list,f){const m=new Map();list.forEach(o=>{const k=f(o)||'Not given';m.set(k,(m.get(k)||0)+1)});return [...m].sort((a,b)=>b[1]-a[1])}
+function render(){
+  const live=orders.filter(o=>o.status!=='cancelled');
+  const people=new Set(live.map(o=>String(o.email).toLowerCase())).size;
+  const items=count(live,o=>o.item_name);
+  const revenue=live.reduce((s,o)=>s+(+o.rental||0),0);
+  const fresh=orders.filter(o=>o.status==='new').length;
+  $('#headline').textContent=live.length?`${live.length} ${live.length===1?'order':'orders'} from ${people} ${people===1?'student':'students'}`:'No orders yet';
+  $('#kpis').innerHTML=[
+    ['Orders',live.length,'cancelled ones not counted'],
+    ['Students who ordered',people,'counted by email'],
+    ['Most ordered',items[0]?items[0][0]:'–',items[0]?`${items[0][1]} orders`:''],
+    ['Waiting for you',fresh,'orders marked "new"']
+  ].map(([k,v,s])=>`<div class="kpi"><div class="k">${esc(k)}</div><div class="v" style="${typeof v==='string'&&v.length>8?'font-size:1.2rem':''}">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
+  bars($('#perItem'),items.map(([k,v])=>{const ppl=new Set(live.filter(o=>o.item_name===k).map(o=>String(o.email).toLowerCase())).size;return [k,v,ppl!==v?`(${ppl} students)`:'']}));
+  bars($('#perFaculty'),count(live,o=>o.faculty));
+  bars($('#perStatus'),count(orders,o=>o.status));
+  table();
+}
+function table(){
+  const q=$('#q').value.trim().toLowerCase(),st=$('#fStatus').value;
+  const list=orders.filter(o=>(!st||o.status===st)&&(!q||[o.name,o.email,o.item_name,o.ref,o.faculty].join(' ').toLowerCase().includes(q)));
+  $('#rows').innerHTML=list.length?list.map(o=>`<tr>
+    <td>${esc(new Date(o.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</td>
+    <td class="mono">${esc(o.ref)}</td>
+    <td><b>${esc(o.name)}</b><small>${esc(o.email)}</small><small>${esc([o.faculty,o.year].filter(Boolean).join(', '))}</small>${o.note?`<small>“${esc(o.note)}”</small>`:''}</td>
+    <td>${esc(o.item_name)}<small>${esc(o.period)}</small><small>${esc(o.hub)}</small></td>
+    <td>${esc(day(o.pickup))} → ${esc(day(o.return_by))}</td>
+    <td class="mono">${esc(money((+o.rental||0)+(+o.deposit||0)))}<small>incl. ${esc(money(o.deposit))} deposit</small></td>
+    <td><select data-ref="${esc(o.ref)}" aria-label="Status of ${esc(o.ref)}" class="st-${esc(o.status).replace(' ','-')}">${STATUSES.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></td>
+  </tr>`).join(''):`<tr><td colspan="7" class="empty">${orders.length?'No orders match this search.':'No orders yet. They appear here as soon as a student reserves an item.'}</td></tr>`;
+}
+$('#fStatus').innerHTML+=STATUSES.map(s=>`<option>${s}</option>`).join('');
+$('#q').addEventListener('input',table);
+$('#fStatus').addEventListener('change',table);
+$('#rows').addEventListener('change',async e=>{
+  const sel=e.target.closest('select[data-ref]');if(!sel)return;
+  const o=orders.find(x=>x.ref===sel.dataset.ref);const prev=o.status;o.status=sel.value;sel.disabled=true;
+  try{await api('/api/owner/orders/'+encodeURIComponent(o.ref),{method:'PATCH',body:JSON.stringify({status:sel.value})});render()}
+  catch(err){o.status=prev;alert('Could not save: '+err.message);render()}
+});
+$('#login').addEventListener('submit',e=>{e.preventDefault();key=$('#pw').value;try{sessionStorage.setItem('ck-owner',key)}catch(x){}$('#loginErr').hidden=true;load()});
+$('#logout').addEventListener('click',()=>{key='';try{sessionStorage.removeItem('ck-owner')}catch(x){}orders=[];$('#pw').value='';$('#dash').hidden=true;$('#topBtns').hidden=true;$('#login').hidden=false});
+$('#refresh').addEventListener('click',load);
+$('#copyCsv').addEventListener('click',async()=>{
+  const cols=['created_at','ref','status','name','email','faculty','year','item_name','period','pickup','return_by','hub','rental','deposit','note'];
+  const csv=[cols.join(',')].concat(orders.map(o=>cols.map(c=>'"'+String(o[c]??'').replace(/"/g,'""')+'"').join(','))).join('\n');
+  try{await navigator.clipboard.writeText(csv);$('#copyCsv').textContent='Copied'}catch(e){$('#copyCsv').textContent='Copy failed'}
+  setTimeout(()=>$('#copyCsv').textContent='Copy as CSV',2000);
+});
+if(key)load();
+setInterval(()=>{if(key&&!document.hidden&&!$('#dash').hidden)load()},60000);
+}
+</script>
+</body>
+</html>
